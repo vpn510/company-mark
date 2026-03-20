@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stamp Maker Pro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" stroke="#2563eb" stroke-width="2" fill="none"/><circle cx="16" cy="16" r="11" stroke="#2563eb" stroke-width="1.2" fill="none"/><text x="16" y="21" text-anchor="middle" font-size="11" fill="#2563eb" font-family="serif" font-weight="bold">S</text></svg>
+  <h1>Stamp Maker Pro</h1>
+  <div class="sub">Professional Circular Stamp Designer</div>
+</header>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">🎨 Stamp Designer</button>
+  <button class="tab-btn" onclick="switchTab(1)">📷 Image Pe Lagao</button>
+</div>
+
+<!-- TAB 1 -->
+<div class="tab-content active" id="tab0">
+  <div class="designer-grid">
+    <div class="panel">
+      <h2>✏ Template Edit Karo</h2>
+      <div class="field"><label>Company Name Line 1 (Bada)</label><input type="text" id="line1" value="ABC" oninput="drawStamp()"></div>
+      <div class="field"><label>Company Name Line 2 (Bada)</label><input type="text" id="line2" value="ENTERPRISES" oninput="drawStamp()"></div>
+      <div class="field"><label>Address</label><input type="text" id="addr1" value="123, Main Road, New Delhi - 110001" oninput="drawStamp()"></div>
+      <div class="field"><label>Phone</label><input type="text" id="addr2" value="Phone: +91 98765 43210" oninput="drawStamp()"></div>
+      <div class="field"><label>Website / Email</label><input type="text" id="addr3" value="www.abcenterprises.com" oninput="drawStamp()"></div>
+      <div class="field">
+        <label>Stars (Upar)</label>
+        <select id="starCount" onchange="drawStamp()">
+          <option value="0">0 – Koi nahi</option>
+          <option value="1">1 ★</option>
+          <option value="2">2 ★★</option>
+          <option value="3" selected>3 ★★★</option>
+          <option value="4">4 ★★★★</option>
+          <option value="5">5 ★★★★★</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Ink Color</label>
+        <div class="color-row">
+          <input type="color" id="stampColor" value="#1a6bbf" oninput="syncColor(this.value)">
+          <div class="preset-color selected" style="background:#1a6bbf" onclick="setColor('#1a6bbf')"></div>
+          <div class="preset-color" style="background:#0a5c36" onclick="setColor('#0a5c36')"></div>
+          <div class="preset-color" style="background:#8b0000" onclick="setColor('#8b0000')"></div>
+          <div class="preset-color" style="background:#4a0080" onclick="setColor('#4a0080')"></div>
+          <div class="preset-color" style="background:#111111" onclick="setColor('#111111')"></div>
+          <div class="preset-color" style="background:#b8860b" onclick="setColor('#b8860b')"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Background</label>
+        <select id="bgType" onchange="drawStamp()">
+          <option value="dark" selected>Dark Kala (Original jaise)</option>
+          <option value="transparent">Transparent (Sirf stamp)</option>
+          <option value="white">White</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Stamp Size: <span id="sizeVal">300</span>px</label>
+        <input type="range" id="stampSize" min="150" max="420" value="300" oninput="document.getElementById('sizeVal').textContent=this.value;drawStamp()">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="downloadStamp()">⬇ PNG Download</button>
+        <button class="btn btn-outline" onclick="resetDefaults()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="preview-panel">
+      <h2>👁 Live Preview</h2>
+      <canvas id="stampCanvas" width="300" height="300"></canvas>
+      <p class="preview-note">Kuch bhi edit karo — preview turant update hoga</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2 -->
+<div class="tab-content" id="tab1">
+  <div class="info-bar">💡 Image upload karo → Stamp drag karke lagao → Rotate / Size adjust karo → Download karo (full quality)</div>
+  <div class="apply-section">
+    <div class="img-slot">
+      <h3>📄 Image 1</h3>
+      <div class="upload-zone" id="drop1"><input type="file" id="file1" accept="image/*" onchange="loadImage(1,this)"><div class="icon">🖼</div><p>Click ya drag karo<br>image yahan</p></div>
+      <div id="canvasWrap1" class="canvas-wrap" style="display:none"><canvas id="applyCanvas1"></canvas></div>
+      <div class="slot-controls" id="ctrl1" style="display:none">
+        <label>Rotation: <span id="rot1Val">0</span>°</label>
+        <input type="range" id="rot1" min="-180" max="180" value="0" oninput="document.getElementById('rot1Val').textContent=this.value;redrawSlot(1)">
+        <label>Stamp Size: <span id="sz1Val">120</span>px</label>
+        <input type="range" id="sz1" min="40" max="350" value="120" oninput="document.getElementById('sz1Val').textContent=this.value;redrawSlot(1)">
+        <label>Opacity: <span id="op1Val">90</span>%</label>
+        <input type="range" id="op1" min="10" max="100" value="90" oninput="document.getElementById('op1Val').textContent=this.value;redrawSlot(1)">
+        <button class="btn btn-primary" style="width:100%;margin-top:6px;justify-content:center" onclick="downloadSlot(1)">⬇ Image 1 Download</button>
+        <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:4px" onclick="changeImg(1)">🔄 Image Change</button>
+      </div>
+    </div>
+    <div class="img-slot">
+      <h3>📄 Image 2</h3>
+      <div class="upload-zone" id="drop2"><input type="file" id="file2" accept="image/*" onchange="loadImage(2,this)"><div class="icon">🖼</div><p>Click ya drag karo<br>image yahan</p></div>
+      <div id="canvasWrap2" class="canvas-wrap" style="display:none"><canvas id="applyCanvas2"></canvas></div>
+      <div class="slot-controls" id="ctrl2" style="display:none">
+        <label>Rotation: <span id="rot2Val">0</span>°</label>
+        <input type="range" id="rot2" min="-180" max="180" value="0" oninput="document.getElementById('rot2Val').textContent=this.value;redrawSlot(2)">
+        <label>Stamp Size: <span id="sz2Val">120</span>px</label>
+        <input type="range" id="sz2" min="40" max="350" value="120" oninput="document.getElementById('sz2Val').textContent=this.value;redrawSlot(2)">
+        <label>Opacity: <span id="op2Val">90</span>%</label>
+        <input type="range" id="op2" min="10" max="100" value="90" oninput="document.getElementById('op2Val').textContent=this.value;redrawSlot(2)">
+        <button class="btn btn-primary" style="width:100%;margin-top:6px;justify-content:center" onclick="downloadSlot(2)">⬇ Image 2 Download</button>
+        <button class="btn btn-outline" style="width:100%;justify-content:center;margin-top:4px" onclick="changeImg(2)">🔄 Image Change</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
